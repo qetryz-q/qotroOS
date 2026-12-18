@@ -1,29 +1,61 @@
 #!/bin/bash
-# qotro: built-in CLI utility for q'otroOS
+# qotro: встроенная утилита q'otroOS
+set -uo pipefail
 
-VERSION="$(cat /etc/qotro-version 2>/dev/null || echo unknown)"
+# Файлы можно переопределить через окружение (нужно для тестов)
+VERSION_FILE="${QOTRO_VERSION_FILE:-/etc/qotro-version}"
+DEBIAN_VERSION_FILE="${QOTRO_DEBIAN_VERSION_FILE:-/etc/debian_version}"
+
+VERSION="$(cat "$VERSION_FILE" 2>/dev/null || echo unknown)"
 
 cmd_help() {
 	cat <<EOF
 qotro: q'otroOS ${VERSION} utility
 
-Usage: qotro <command>
+Usage: qotro <command> [args]
 
-  help        show this help
-  version     show OS version
-  info        system overview (fastfetch)
-  net         network status
-  update      update packages (apt)
-  install X   install package X
+  help          show this help
+  version       show OS version
+  info          system overview (fastfetch)
+  net           network status
+  update        update package lists and upgrade installed packages (apt)
+  install PKG.. install one or more packages (apt)
 EOF
 }
 
-case "${1:-help}" in
-	help|-h|--help) cmd_help ;;
-	version|-v|--version) echo "q'otroOS ${VERSION} (Debian $(cat /etc/debian_version) base)" ;;
-	info) fastfetch ;;
-	net) ip -br address; echo; nmcli general status 2>/dev/null ;;
-	update) sudo apt-get update && sudo apt-get upgrade ;;
-	install) shift; sudo apt-get install "$@" ;;
-	*) echo "qotro: unknown command '$1'"; echo; cmd_help; exit 1 ;;
-esac
+cmd_update() {
+	sudo apt-get update || return $?
+	sudo apt-get upgrade || return $?
+}
+
+cmd_install() {
+	if [ "$#" -eq 0 ]; then
+		echo "qotro install: укажите хотя бы один пакет, например: qotro install htop" >&2
+		return 2
+	fi
+	sudo apt-get install "$@"
+}
+
+main() {
+	local cmd="${1:-help}"
+	[ "$#" -gt 0 ] && shift
+	case "$cmd" in
+		help|-h|--help) cmd_help ;;
+		version|-v|--version)
+			echo "q'otroOS ${VERSION} (Debian $(cat "$DEBIAN_VERSION_FILE" 2>/dev/null || echo unknown) base)" ;;
+		info) fastfetch ;;
+		net)
+			ip -br address
+			echo
+			nmcli general status 2>/dev/null || echo "NetworkManager недоступен" ;;
+		update) cmd_update ;;
+		install) cmd_install "$@" ;;
+		*)
+			echo "qotro: unknown command '$cmd'" >&2
+			echo >&2
+			cmd_help >&2
+			return 1 ;;
+	esac
+}
+
+main "$@"

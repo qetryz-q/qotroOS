@@ -1,17 +1,20 @@
 #!/bin/bash
-# q'otroOS first-login customization for KDE Plasma 6 (runs once, never overwrites user edits)
+# q'otroOS: первичная настройка KDE Plasma 6 при первом входе (выполняется один раз)
+# Пользовательские правки не перезаписываются: после первого запуска создаётся маркер.
+set -uo pipefail
+
 MARKER="$HOME/.config/qotro-kde-initialized"
 [ -f "$MARKER" ] && exit 0
 
-# Wait for plasmashell D-Bus interface to come up
-for i in $(seq 1 25); do
+# Ждём, пока станет доступен D-Bus интерфейс plasmashell (до 25 секунд)
+for _ in $(seq 1 25); do
 	if command -v qdbus6 >/dev/null 2>&1 && qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1; then
 		break
 	fi
 	sleep 1
 done
 
-# 1) Apply custom q'otroOS dark theme & wallpaper
+# 1) Тёмная тема и обои
 if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
 	plasma-apply-lookandfeel -a org.kde.breezedark.desktop 2>/dev/null || true
 fi
@@ -22,7 +25,7 @@ if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/bac
 	plasma-apply-wallpaperimage /usr/share/backgrounds/qotro/qotro-wallpaper.png 2>/dev/null || true
 fi
 
-# 2) Customize Plasma 6 panel: floating bottom panel, custom Q icon on Start menu, pinned apps
+# 2) Плавающая панель, кнопка «Пуск» с логотипом Q, закреплённые приложения
 if command -v qdbus6 >/dev/null 2>&1; then
 	qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
 		var ps = panels();
@@ -53,10 +56,13 @@ if command -v qdbus6 >/dev/null 2>&1; then
 	' 2>/dev/null || true
 fi
 
-# 3) Comfortable default resolution in QEMU if starting at 1024x768
-if command -v kscreen-doctor >/dev/null 2>&1; then
+# 3) Разрешение 1280x800 — только в виртуальной машине (QEMU и т.п.).
+#    На реальном железе экран не трогаем: готовый режим выбирает сам KDE.
+if command -v kscreen-doctor >/dev/null 2>&1 && [ "$(systemd-detect-virt 2>/dev/null)" != "none" ]; then
 	OUT="$(kscreen-doctor -o 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' | awk '/Output:/{print $3; exit}')"
-	[ -n "$OUT" ] && kscreen-doctor "output.${OUT}.mode.1280x800@60" 2>/dev/null || true
+	if [ -n "$OUT" ]; then
+		kscreen-doctor "output.${OUT}.mode.1280x800@60" 2>/dev/null || true
+	fi
 fi
 
 mkdir -p "$HOME/.config"

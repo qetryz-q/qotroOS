@@ -15,9 +15,8 @@ $BootSys    = Join-Path $Root 'config\bootloaders-overrides\syslinux_common'
 $BootGrub   = Join-Path $Root 'config\bootloaders-overrides\grub-pc'
 New-Item -ItemType Directory -Force $QotroShare, $WallDir, $BootSys, $BootGrub | Out-Null
 
-Copy-Item -Force $SrcIcon (Join-Path $QotroShare 'icon-dark.png')
 
-# 1) Светлый чистый глиф для кнопки «Пуск»
+# 1) Светлый чистый глиф для кнопки «Пуск» (из него делаются PNG-иконки ниже)
 $orig = New-Object System.Drawing.Bitmap($SrcIcon)
 $light = New-Object System.Drawing.Bitmap($orig.Width, $orig.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 for ($y = 0; $y -lt $orig.Height; $y++) {
@@ -31,7 +30,6 @@ for ($y = 0; $y -lt $orig.Height; $y++) {
         }
     }
 }
-$light.Save((Join-Path $QotroShare 'icon-light.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 
 function Save-Resized([System.Drawing.Bitmap]$src, [int]$size, [string]$dest) {
     $dst = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)

@@ -1,5 +1,8 @@
 # --- KDE Plasma 6 Core & Display Manager ---
 xorg
+# Драйверы ввода/видео ставим явно: сборка идёт с --apt-recommends false
+xserver-xorg-input-all
+xserver-xorg-core
 dbus-x11
 zstd
 kde-plasma-desktop
@@ -36,6 +39,7 @@ wireplumber
 calamares
 calamares-settings-debian
 cracklib-runtime
+wamerican
 grub-pc-bin
 grub-efi-amd64-bin
 os-prober
