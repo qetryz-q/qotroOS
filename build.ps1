@@ -2,18 +2,31 @@
 # Использование:
 #   .\build.ps1                      # полная сборка (когда менялись пакеты)
 #   .\build.ps1 -Fast                # быстрая пересборка (когда менялись только конфиги/темы/обои)
-#   .\build.ps1 -OutDir D:\iso       # куда положить ISO (по умолчанию .\out в репозитории)
+#   .\build.ps1 -HomeDir D:\qotroOS  # базовая папка: out\, wsl\ (по умолчанию D:\qotroOS или папка репозитория)
 #   .\build.ps1 -Mirror http://deb.debian.org/debian/ -Timezone Europe/Stockholm
 #
 # -Fast сам переключится на полную сборку, если изменились auto/, списки пакетов или VERSION.
 param(
     [switch]$Fast,
-    [string]$OutDir = (Join-Path $PSScriptRoot 'out'),
-    [string]$WslDir = (Join-Path $env:USERPROFILE 'qotroOS-wsl'),
+    [string]$HomeDir = '',
+    [string]$OutDir = '',
+    [string]$WslDir = '',
     [string]$Mirror = '',
     [string]$Timezone = ''
 )
 $ErrorActionPreference = 'Stop'
+
+# Базовая папка для сборки, ISO и виртуальной машины.
+# Приоритет: -HomeDir, переменная QOTRO_HOME, D:\qotroOS (если есть диск D:), папка репозитория.
+function Resolve-QotroHome([string]$Explicit) {
+    if ($Explicit) { return $Explicit }
+    if ($env:QOTRO_HOME) { return $env:QOTRO_HOME }
+    if (Test-Path 'D:\') { return 'D:\qotroOS' }
+    return $PSScriptRoot
+}
+$Home_ = Resolve-QotroHome $HomeDir
+if (-not $OutDir) { $OutDir = Join-Path $Home_ 'out' }
+if (-not $WslDir) { $WslDir = Join-Path $Home_ 'wsl' }
 $env:WSL_UTF8 = 1
 $Distro = 'qotro-builder'
 

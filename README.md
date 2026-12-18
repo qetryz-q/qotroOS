@@ -18,8 +18,8 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 # скрипт сам выполнит полную сборку
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Fast
 
-# Куда положить ISO и какое зеркало Debian использовать
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -OutDir D:\iso -Mirror http://deb.debian.org/debian/ -Timezone Europe/Stockholm
+# Базовая папка (out\, vm\, wsl\) и зеркало Debian. Например, ближайшее зеркало:
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -HomeDir D:\qotroOS -Mirror http://ftp.ru.debian.org/debian/ -Timezone Europe/Stockholm
 
 # Запуск Live ISO в окне QEMU (4 ядра, 4 ГБ ОЗУ, virtio GPU, звук)
 powershell -ExecutionPolicy Bypass -File .\run.ps1
@@ -31,9 +31,15 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 -Disk
 powershell -ExecutionPolicy Bypass -File .\run.ps1 -QemuDir 'E:\qemu'
 ```
 
-Для сборки нужен WSL2 (Debian ставится автоматически в `%USERPROFILE%\qotroOS-wsl`, либо в путь из `-WslDir`). Для `run.ps1` нужен QEMU для Windows.
+**Где лежат файлы.** Все большие файлы (WSL-дистрибутив, ISO, виртуальный диск) идут в одну базовую папку. Она выбирается так:
+1. параметр `-HomeDir`;
+2. переменная окружения `QOTRO_HOME`;
+3. `D:\qotroOS`, если есть диск D:;
+4. папка репозитория.
 
-Лог последней загрузки в QEMU пишется в `.\out\serial.log`.
+Внутри: `out\` (ISO и логи), `vm\` (диск ВМ), `wsl\` (WSL-дистрибутив). Если диск C: почти заполнен, задайте базу явно, например `-HomeDir D:\qotroOS`.
+
+Для сборки нужен WSL2. Для `run.ps1` нужен QEMU для Windows. Лог последней загрузки в QEMU пишется в `out\serial.log` базовой папки.
 
 ## Сборка без Windows
 
@@ -50,8 +56,8 @@ QOTRO_MIRROR=http://ftp.de.debian.org/debian/ QOTRO_TIMEZONE=Europe/Berlin bash 
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
 | `QOTRO_FAST` | `0` | `1` — быстрая пересборка; при изменении `auto/`, списков пакетов или `VERSION` автоматически делается полная |
-| `QOTRO_OUT` | `<репозиторий>/out` | куда сохранить ISO |
-| `QOTRO_MIRROR` | `http://deb.debian.org/debian/` | зеркало Debian для сборки и для live-системы |
+| `QOTRO_OUT` | `<репозиторий>/out` | куда сохранить ISO (в Windows задаётся через `build.ps1 -HomeDir`) |
+| `QOTRO_MIRROR` | `http://deb.debian.org/debian/` | зеркало Debian для сборки и для live-системы (в Windows: `build.ps1 -Mirror`) |
 | `QOTRO_TIMEZONE` | `Etc/UTC` | часовой пояс live-сессии |
 | `QOTRO_LOCALE` | `en_US.UTF-8` | локаль live-сессии |
 

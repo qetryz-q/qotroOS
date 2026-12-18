@@ -1,19 +1,32 @@
 ﻿# Запуск q'otroOS в отдельном окне QEMU (без перезагрузки ПК).
 # Использование:
-#   .\run.ps1                          # загрузка последнего ISO из .\out
+#   .\run.ps1                          # загрузка последнего ISO из <база>\out
 #   .\run.ps1 -Memory 8192 -Cpus 6     # больше ресурсов
-#   .\run.ps1 -Disk                    # + виртуальный диск 20 ГБ (.\vm\disk.qcow2) для установки
+#   .\run.ps1 -Disk                    # + виртуальный диск 20 ГБ (<база>\vm\disk.qcow2) для установки
 #   .\run.ps1 -QemuDir 'E:\qemu'       # если QEMU установлен не в стандартное место
 param(
     [int]$Memory = 4096,
     [int]$Cpus = 4,
     [switch]$Disk,
     [string]$Iso = '',
-    [string]$OutDir = (Join-Path $PSScriptRoot 'out'),
-    [string]$VmDir = (Join-Path $PSScriptRoot 'vm'),
+    [string]$HomeDir = '',
+    [string]$OutDir = '',
+    [string]$VmDir = '',
     [string]$QemuDir = ''
 )
 $ErrorActionPreference = 'Stop'
+
+# Базовая папка для сборки, ISO и виртуальной машины.
+# Приоритет: -HomeDir, переменная QOTRO_HOME, D:\qotroOS (если есть диск D:), папка репозитория.
+function Resolve-QotroHome([string]$Explicit) {
+    if ($Explicit) { return $Explicit }
+    if ($env:QOTRO_HOME) { return $env:QOTRO_HOME }
+    if (Test-Path 'D:\') { return 'D:\qotroOS' }
+    return $PSScriptRoot
+}
+$Home_ = Resolve-QotroHome $HomeDir
+if (-not $OutDir) { $OutDir = Join-Path $Home_ 'out' }
+if (-not $VmDir) { $VmDir = Join-Path $Home_ 'vm' }
 
 # Ищем каталог QEMU: сначала явный параметр, потом стандартные места установки
 if (-not $QemuDir) {
