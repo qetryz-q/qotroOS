@@ -3,7 +3,7 @@
   "logo": {
     "type": "file",
     "source": "/usr/share/qotro/logo.txt",
-    "color": { "1": "cyan" },
+    "color": { "1": "blue" },
     "padding": { "top": 1, "left": 1, "right": 3 }
   },
   "display": {

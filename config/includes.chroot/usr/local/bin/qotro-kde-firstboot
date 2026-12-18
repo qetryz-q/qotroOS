@@ -14,26 +14,40 @@ for _ in $(seq 1 25); do
 	sleep 1
 done
 
-# 1) Тёмная тема и обои
+# 1) Светлая классическая тема в стиле Luna: цвета окон, тема Breeze Light, обои
 if command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
-	plasma-apply-lookandfeel -a org.kde.breezedark.desktop 2>/dev/null || true
+	plasma-apply-lookandfeel -a org.kde.breeze.desktop 2>/dev/null || true
 fi
 if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
-	plasma-apply-colorscheme BreezeDark 2>/dev/null || true
+	plasma-apply-colorscheme QotroLuna 2>/dev/null || true
+fi
+if command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
+	plasma-apply-desktoptheme breeze-light 2>/dev/null || true
 fi
 if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/backgrounds/qotro/qotro-wallpaper.png ]; then
 	plasma-apply-wallpaperimage /usr/share/backgrounds/qotro/qotro-wallpaper.png 2>/dev/null || true
 fi
 
-# 2) Плавающая панель, кнопка «Пуск» с логотипом Q, закреплённые приложения
+# 2) Классическая панель задач внизу на всю ширину (не плавающая), без квадратиков-пейджера,
+#    кнопка «Пуск» с логотипом Q, закреплённые приложения
 if command -v qdbus6 >/dev/null 2>&1; then
 	qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
 		var ps = panels();
 		for (var i = 0; i < ps.length; i++) {
 			var p = ps[i];
-			p.floating = true;
-			p.height = 42;
+			p.location = "bottom";
+			p.floating = false;
+			p.height = 40;
 			var ws = p.widgets();
+			for (var j = 0; j < ws.length; j++) {
+				var w = ws[j];
+				if (w.type === "org.kde.plasma.pager") {
+					w.remove();
+				}
+			}
+		}
+		for (var i = 0; i < ps.length; i++) {
+			var ws = ps[i].widgets();
 			for (var j = 0; j < ws.length; j++) {
 				var w = ws[j];
 				if (w.type === "org.kde.plasma.kickoff" || w.type === "org.kde.plasma.kicker") {

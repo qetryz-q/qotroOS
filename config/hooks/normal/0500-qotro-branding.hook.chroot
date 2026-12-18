@@ -68,7 +68,8 @@ fi
 # Пароли: проверка надёжности остаётся включённой (словарь ставится пакетом wamerican).
 # Отключать её в установщике не нужно и небезопасно.
 
-rm -f /usr/share/applications/install-debian.desktop /etc/skel/Desktop/install-debian.desktop
+# Ярлык установщика Debian убираем везде (меню, рабочий стол, шаблоны пользователя)
+find /etc/skel /usr/share/applications /usr/share/icons -iname '*install-debian*' -delete 2>/dev/null || true
 
 # Обновляем кэш иконок и загрузчик SVG (gdk-pixbuf), чтобы все иконки Papirus/Breeze сразу работали
 for d in /usr/share/icons/hicolor /usr/share/icons/Papirus-Dark /usr/share/icons/Papirus; do
