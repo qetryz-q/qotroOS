@@ -1,0 +1,4 @@
+[General]
+LogoPath=/usr/share/qotro/icon-128.png
+Website=https://qotroos.local
+UseOSReleaseVersion=true

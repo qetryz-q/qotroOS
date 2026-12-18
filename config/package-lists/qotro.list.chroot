@@ -1,0 +1,34 @@
+# --- live-система ---
+live-boot
+live-config
+live-config-systemd
+user-setup
+sudo
+
+# --- база ---
+systemd-sysv
+locales
+console-setup
+keyboard-configuration
+kbd
+bash-completion
+less
+ca-certificates
+tzdata
+
+# --- сеть ---
+network-manager
+iproute2
+iputils-ping
+curl
+wget
+openssh-client
+
+# --- утилиты ---
+nano
+vim-tiny
+htop
+mc
+tmux
+git
+fastfetch

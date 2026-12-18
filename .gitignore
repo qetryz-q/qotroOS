@@ -1,0 +1,9 @@
+*.iso
+*.qcow2
+*.vhdx
+*.log
+/binary/
+/cache/
+/chroot/
+/.build/
+/local/

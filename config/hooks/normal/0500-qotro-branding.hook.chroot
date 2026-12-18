@@ -1,0 +1,66 @@
+#!/bin/sh
+# q'otroOS: брендинг системы (выполняется внутри chroot во время сборки)
+set -e
+
+QOTRO_VERSION="0.1"
+QOTRO_CODENAME="genesis"
+
+# os-release: система называет себя q'otroOS, но остаётся совместимой с Debian
+rm -f /etc/os-release
+cat > /etc/os-release <<EOF
+PRETTY_NAME="q'otroOS ${QOTRO_VERSION} (${QOTRO_CODENAME})"
+NAME="q'otroOS"
+VERSION_ID="${QOTRO_VERSION}"
+VERSION="${QOTRO_VERSION} (${QOTRO_CODENAME})"
+VERSION_CODENAME=${QOTRO_CODENAME}
+ID=qotroos
+ID_LIKE=debian
+HOME_URL="https://example.com/qotroos"
+EOF
+echo "${QOTRO_VERSION}" > /etc/qotro-version
+
+# lsb-release (на случай, если какая-то программа смотрит туда)
+cat > /etc/lsb-release <<EOF
+DISTRIB_ID=qotroOS
+DISTRIB_RELEASE=${QOTRO_VERSION}
+DISTRIB_CODENAME=${QOTRO_CODENAME}
+DISTRIB_DESCRIPTION="q'otroOS ${QOTRO_VERSION}"
+EOF
+
+# Экран перед входом в систему
+cat > /etc/issue <<'EOF'
+
+  q'otroOS \r  (\l)
+
+EOF
+cp /etc/issue /etc/issue.net
+
+# Убираем стандартный Debian-овский motd, приветствие показывает profile.d/qotro.sh
+: > /etc/motd
+
+chmod 0755 /usr/local/bin/qotro
+if [ -f /usr/local/bin/qotro-kde-firstboot ]; then
+	chmod 0755 /usr/local/bin/qotro-kde-firstboot
+fi
+
+# Брендинг графического установщика Calamares под q'otroOS + фикс проверки словаря паролей
+if [ -f /etc/calamares/branding/debian/branding.desc ]; then
+	sed -i "s/Debian GNU\/Linux/q'otroOS/g; s/Debian/q'otroOS/g" /etc/calamares/branding/debian/branding.desc || true
+fi
+if [ -f /usr/share/qotro/icon-128.png ] && [ -d /etc/calamares/branding/debian ]; then
+	cp -f /usr/share/qotro/icon-128.png /etc/calamares/branding/debian/debian-logo.png 2>/dev/null || true
+fi
+if [ -f /etc/calamares/modules/users.conf ]; then
+	sed -i 's/allowWeakPasswords:.*/allowWeakPasswords: true/; s/allowWeakPasswordsDefault:.*/allowWeakPasswordsDefault: true/; /libpwquality:/,/^[a-zA-Z]/ s/^[[:space:]]*-[[:space:]].*/# disabled/' /etc/calamares/modules/users.conf || true
+fi
+rm -f /usr/share/applications/install-debian.desktop /etc/skel/Desktop/install-debian.desktop 2>/dev/null || true
+
+# Обновляем кэш иконок и загрузчик SVG (gdk-pixbuf), чтобы все иконки Papirus/Breeze сразу работали
+for d in /usr/share/icons/hicolor /usr/share/icons/Papirus-Dark /usr/share/icons/Papirus; do
+	if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -d "$d" ]; then
+		gtk-update-icon-cache -f -t "$d" || true
+	fi
+done
+if [ -x /usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders ]; then
+	/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0/gdk-pixbuf-query-loaders --update-cache || true
+fi

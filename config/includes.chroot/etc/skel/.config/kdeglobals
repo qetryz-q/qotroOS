@@ -1,0 +1,20 @@
+[General]
+AccentColor=61,174,233
+ColorScheme=BreezeDark
+Name=q'otroOS Dark
+fixed=JetBrains Mono,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=Noto Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Noto Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Noto Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Noto Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=Papirus-Dark
+
+[KDE]
+LookAndFeelPackage=org.kde.breezedark.desktop
+SingleClick=false
+widgetStyle=breeze
+
+[WM]
+activeFont=Noto Sans,9,-1,5,600,0,0,0,0,0,0,0,0,0,0,1

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=q'otroOS KDE Setup
+Exec=/usr/local/bin/qotro-kde-firstboot
+OnlyShowIn=KDE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

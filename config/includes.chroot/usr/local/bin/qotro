@@ -1,0 +1,29 @@
+#!/bin/bash
+# qotro: built-in CLI utility for q'otroOS
+
+VERSION="$(cat /etc/qotro-version 2>/dev/null || echo unknown)"
+
+cmd_help() {
+	cat <<EOF
+qotro: q'otroOS ${VERSION} utility
+
+Usage: qotro <command>
+
+  help        show this help
+  version     show OS version
+  info        system overview (fastfetch)
+  net         network status
+  update      update packages (apt)
+  install X   install package X
+EOF
+}
+
+case "${1:-help}" in
+	help|-h|--help) cmd_help ;;
+	version|-v|--version) echo "q'otroOS ${VERSION} (Debian $(cat /etc/debian_version) base)" ;;
+	info) fastfetch ;;
+	net) ip -br address; echo; nmcli general status 2>/dev/null ;;
+	update) sudo apt-get update && sudo apt-get upgrade ;;
+	install) shift; sudo apt-get install "$@" ;;
+	*) echo "qotro: unknown command '$1'"; echo; cmd_help; exit 1 ;;
+esac

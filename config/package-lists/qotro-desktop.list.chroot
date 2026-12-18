@@ -1,0 +1,51 @@
+# --- KDE Plasma 6 Core & Display Manager ---
+xorg
+dbus-x11
+zstd
+kde-plasma-desktop
+plasma-nm
+plasma-pa
+plasma-systemmonitor
+ksystemstats
+sddm
+sddm-theme-breeze
+qdbus-qt6
+libgl1-mesa-dri
+
+# --- KDE Apps & Browser (English by default) ---
+konsole
+dolphin
+kate
+gwenview
+kcalc
+kde-spectacle
+ark
+firefox-esr
+
+# --- Themes, Icons & Fonts ---
+papirus-icon-theme
+librsvg2-common
+fonts-noto-core
+fonts-jetbrains-mono
+
+# --- Audio (PipeWire) ---
+pipewire-pulse
+wireplumber
+
+# --- Real OS Graphical Installer (Calamares + password dictionary fix + dual-boot) ---
+calamares
+calamares-settings-debian
+cracklib-runtime
+grub-pc-bin
+grub-efi-amd64-bin
+os-prober
+
+# --- Real Laptop Hardware Support (AMD Radeon Vega, Realtek 8821CE Wi-Fi/BT, Intel Wi-Fi) ---
+firmware-amd-graphics
+firmware-realtek
+firmware-iwlwifi
+firmware-misc-nonfree
+amd64-microcode
+wpasupplicant
+rfkill
+bluedevil

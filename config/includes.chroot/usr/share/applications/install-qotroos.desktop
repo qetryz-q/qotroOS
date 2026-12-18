@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install q'otroOS
+GenericName=System Installer
+Comment=Install q'otroOS permanently to your disk
+Exec=pkexec calamares
+Icon=/usr/share/qotro/icon-128.png
+Terminal=false
+Categories=System;
+StartupNotify=true
