@@ -91,18 +91,20 @@ $QemuOk = $QemuDir -and (Test-Path (Join-Path $QemuDir 'qemu-system-x86_64w.exe'
 Add-Result 'QEMU' $(if ($QemuOk) { 'OK' } else { 'FAIL' }) $(if ($QemuOk) { $QemuDir } else { 'загрузка будет пропущена' })
 
 # ---------- 3. Тесты скриптов через WSL ----------
-if ($hasWsl -and (Test-Path $RepoDir)) {
+$wslList = @()
+if ($hasWsl) { $wslList = (wsl -l -q 2>$null) -replace "`0", '' | ForEach-Object { $_.Trim() } }
+if ($hasWsl -and ($wslList -contains 'qotro-builder') -and (Test-Path $RepoDir)) {
     try {
-        $wslRepo = (wsl -e wslpath -a $RepoDir 2>$null) -replace "`0", '' | ForEach-Object { $_.Trim() }
-        $shellOut = wsl -e bash -c "cd '$wslRepo' && bash tests/test-qotro.sh" 2>&1
+        $wslRepo = (wsl -d qotro-builder -- wslpath -a (($RepoDir) -replace '\\', '/') 2>$null) -replace "`0", '' | ForEach-Object { $_.Trim() }
+        $shellOut = wsl -d qotro-builder -- bash -c "cd '$wslRepo' && bash tests/test-qotro.sh" 2>&1
         $shellRc = $LASTEXITCODE
         $shellOut | Out-File (Join-Path $ResDir 'tests-qotro.txt') -Encoding UTF8
         Add-Result 'Тесты CLI (WSL)' $(if ($shellRc -eq 0) { 'PASS' } else { 'FAIL' }) "код $shellRc"
     } catch {
-        Add-Result 'Тесты CLI (WSL)' 'SKIP' 'нет рабочего дистрибутива WSL'
+        Add-Result 'Тесты CLI (WSL)' 'FAIL' $_.Exception.Message
     }
 } else {
-    Add-Result 'Тесты CLI (WSL)' 'SKIP' 'WSL не установлен'
+    Add-Result 'Тесты CLI (WSL)' 'SKIP' 'нет дистрибутива qotro-builder (он появляется после первой сборки)'
 }
 
 # ---------- 4. Сборка ISO ----------

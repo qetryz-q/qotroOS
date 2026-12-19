@@ -40,7 +40,8 @@ if ($installed -notcontains $Distro) {
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 # WSL видит Windows-пути через /mnt/...: переводим путь вывода
-$OutWsl = (wsl -d $Distro -u root -- wslpath -a $OutDir) -replace "`0", '' | ForEach-Object { $_.Trim() }
+$OutWin = $OutDir -replace '\\', '/'   # wslpath надёжнее понимает прямые слэши
+$OutWsl = (wsl -d $Distro -u root -- wslpath -a $OutWin) -replace "`0", '' | ForEach-Object { $_.Trim() }
 if ($LASTEXITCODE -ne 0 -or -not $OutWsl) { throw "Не удалось преобразовать путь $OutDir для WSL." }
 
 $envArgs = @("QOTRO_FAST=$(if ($Fast) { '1' } else { '0' })", "QOTRO_OUT=$OutWsl")

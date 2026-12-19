@@ -6,6 +6,12 @@ set -uo pipefail
 MARKER="$HOME/.config/qotro-kde-initialized"
 [ -f "$MARKER" ] && exit 0
 
+# Журнал первого запуска: пригодится, если что-то не применилось
+LOG="$HOME/.cache/qotro-firstboot.log"
+mkdir -p "$HOME/.cache"
+exec >>"$LOG" 2>&1
+echo "=== firstboot $(date) ==="
+
 # Ждём, пока станет доступен D-Bus интерфейс plasmashell (до 25 секунд)
 for _ in $(seq 1 25); do
 	if command -v qdbus6 >/dev/null 2>&1 && qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1; then
@@ -61,7 +67,7 @@ if command -v qdbus6 >/dev/null 2>&1; then
 						"applications:org.kde.konsole.desktop",
 						"applications:firefox-esr.desktop",
 						"applications:org.kde.kate.desktop",
-						"applications:systemsettings.desktop",
+						"applications:org.kde.systemsettings.desktop",
 						"applications:install-qotroos.desktop"
 					]);
 				}
@@ -75,7 +81,9 @@ fi
 if command -v kscreen-doctor >/dev/null 2>&1 && [ "$(systemd-detect-virt 2>/dev/null)" != "none" ]; then
 	OUT="$(kscreen-doctor -o 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' | awk '/Output:/{print $3; exit}')"
 	if [ -n "$OUT" ]; then
+		kscreen-doctor -o 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' | head -40
 		kscreen-doctor "output.${OUT}.mode.1280x800@60" 2>/dev/null || true
+		kscreen-doctor -o 2>/dev/null | sed -r 's/\x1B\[[0-9;]*[mK]//g' | head -40
 	fi
 fi
 

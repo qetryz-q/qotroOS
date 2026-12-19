@@ -16,7 +16,7 @@ $BootGrub   = Join-Path $Root 'config\bootloaders-overrides\grub-pc'
 New-Item -ItemType Directory -Force $QotroShare, $WallDir, $BootSys, $BootGrub | Out-Null
 
 
-# 1) Светлый чистый глиф для кнопки «Пуск» (из него делаются PNG-иконки ниже)
+# 1) Иконки делаются из исходного Icon.png (чёрная Q: видна на светлой панели Luna)
 $orig = New-Object System.Drawing.Bitmap($SrcIcon)
 $light = New-Object System.Drawing.Bitmap($orig.Width, $orig.Height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 for ($y = 0; $y -lt $orig.Height; $y++) {
@@ -44,11 +44,11 @@ function Save-Resized([System.Drawing.Bitmap]$src, [int]$size, [string]$dest) {
     $dst.Dispose()
 }
 
-Save-Resized $light 28  (Join-Path $QotroShare 'icon-panel.png')
-Save-Resized $light 128 (Join-Path $QotroShare 'icon-128.png')
-Save-Resized $light 48  (Join-Path $Root 'config\includes.chroot\usr\share\icons\hicolor\48x48\apps\qotroos.png')
-Save-Resized $light 128 (Join-Path $Root 'config\includes.chroot\usr\share\icons\hicolor\128x128\apps\qotroos.png')
-Save-Resized $light 128 (Join-Path $Root 'config\includes.chroot\usr\share\icons\hicolor\128x128\apps\distributor-logo.png')
+Save-Resized $orig 28  (Join-Path $QotroShare 'icon-panel.png')
+Save-Resized $orig 128 (Join-Path $QotroShare 'icon-128.png')
+Save-Resized $orig 48  (Join-Path $Root 'config\includes.chroot\usr\share\icons\hicolor\48x48\apps\qotroos.png')
+Save-Resized $orig 128 (Join-Path $Root 'config\includes.chroot\usr\share\icons\hicolor\128x128\apps\qotroos.png')
+Save-Resized $orig 128 (Join-Path $Root 'config\includes.chroot\usr\share\icons\hicolor\128x128\apps\distributor-logo.png')
 
 # 2) Абстрактные обои в стиле KDE Plasma Dark (многослойные геометрические грани и мягкий свет)
 function Draw-AbstractWallpaper([int]$W, [int]$H, [bool]$BootText, [string]$OutPath) {
