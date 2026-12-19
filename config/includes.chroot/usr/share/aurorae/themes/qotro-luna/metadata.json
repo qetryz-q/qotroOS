@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "KWin/Decoration",
+  "KPlugin": {
+    "Id": "qotro-luna",
+    "Name": "q'otroOS Luna",
+    "Description": "Windows XP style (Luna) window decorations",
+    "Authors": [
+      {
+        "Name": "q'otroOS project"
+      }
+    ],
+    "License": "GPL-2.0-or-later",
+    "Version": "1.0"
+  }
+}

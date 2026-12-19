@@ -55,7 +55,7 @@ $qargs = @(
     '-accel', 'tcg',
     '-m', "$Memory",
     '-smp', "$Cpus",
-    '-vga', 'virtio',
+    '-device', 'virtio-vga,xres=1280,yres=800',
     '-usb',
     '-device', 'usb-tablet',
     '-audiodev', 'dsound,id=snd0',

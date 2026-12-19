@@ -34,6 +34,16 @@ if command -v plasma-apply-wallpaperimage >/dev/null 2>&1 && [ -f /usr/share/bac
 	plasma-apply-wallpaperimage /usr/share/backgrounds/qotro/qotro-wallpaper.png 2>/dev/null || true
 fi
 
+# 1б) Оформление окон: тема Aurorae в стиле Windows XP (Luna), файлы в /usr/share/aurorae/themes/qotro-luna
+if command -v kwriteconfig6 >/dev/null 2>&1 && [ -f /usr/share/aurorae/themes/qotro-luna/metadata.json ]; then
+\tkwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+\tkwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__qotro-luna
+\tkwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize Normal
+\tkwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft ''
+\tkwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight 'IAX'
+\tqdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
+fi
+
 # 2) Классическая панель задач внизу на всю ширину (не плавающая), без квадратиков-пейджера,
 #    кнопка «Пуск» с логотипом Q, закреплённые приложения
 if command -v qdbus6 >/dev/null 2>&1; then
@@ -67,7 +77,7 @@ if command -v qdbus6 >/dev/null 2>&1; then
 						"applications:org.kde.konsole.desktop",
 						"applications:firefox-esr.desktop",
 						"applications:org.kde.kate.desktop",
-						"applications:org.kde.systemsettings.desktop",
+						"applications:kdesystemsettings.desktop",
 						"applications:install-qotroos.desktop"
 					]);
 				}

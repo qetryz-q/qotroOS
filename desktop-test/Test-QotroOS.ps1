@@ -112,6 +112,9 @@ if (-not $SkipBuild) {
     Write-Log 'Запускаю сборку ISO (долго, 30-90 минут при первой сборке)...'
     $buildArgs = @{ HomeDir = $Base }
     $buildOk = $false
+    # build.ps1 пишет в stderr (wsl, предупреждения); при Stop PowerShell 5.1 превращает это в исключение
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     if ($Fast) { $buildArgs['Fast'] = $true }
     $buildLog = Join-Path $ResDir 'build.log'
     try {
@@ -120,6 +123,8 @@ if (-not $SkipBuild) {
         Add-Result 'Сборка build.ps1' 'PASS' ''   # build.ps1 сам бросает исключение при ошибке
     } catch {
         Add-Result 'Сборка build.ps1' 'FAIL' $_.Exception.Message
+    } finally {
+        $ErrorActionPreference = $prevEap
     }
 } else {
     Add-Result 'Сборка build.ps1' 'SKIP' '-SkipBuild'
@@ -157,7 +162,7 @@ if ($iso -and $QemuOk) {
         '-accel', 'whpx,kernel-irqchip=off',
         '-accel', 'tcg',
         '-m', '4096', '-smp', '4',
-        '-vga', 'virtio', '-usb', '-device', 'usb-tablet',
+        '-device', 'virtio-vga,xres=1280,yres=800', '-usb', '-device', 'usb-tablet',
         '-audiodev', 'dsound,id=snd0', '-device', 'ich9-intel-hda', '-device', 'hda-duplex,audiodev=snd0',
         '-nic', 'user,model=virtio-net-pci',
         '-cdrom', $iso.FullName,
