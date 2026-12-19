@@ -16,6 +16,9 @@ param(
     [int]$BootWaitSec = 240
 )
 $ErrorActionPreference = 'Continue'
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
+$OutputEncoding = [System.Text.Encoding]::UTF8
+$StartTime = Get-Date
 
 # ---------- Общие функции ----------
 $Desktop = [Environment]::GetFolderPath('Desktop')
@@ -43,7 +46,14 @@ if (-not $RepoDir) {
     $RepoDir = $candidates | Where-Object { Test-Path (Join-Path $_ 'build.ps1') } | Select-Object -First 1
 }
 if (-not $RepoDir -or -not (Test-Path (Join-Path $RepoDir 'build.ps1'))) {
-    $RepoDir = Read-Host 'Не нашёл репозиторий qotroOS. Введи путь к папке с build.ps1'
+    Write-Host 'Не нашёл репозиторий qotroOS (папку с build.ps1).'
+    $typed = Read-Host 'Введи путь к папке репозитория, например C:\Users\Michelle\qotroOS'
+    if ($typed) { $RepoDir = $typed.Trim('"') }
+}
+if (-not $RepoDir -or -not (Test-Path (Join-Path $RepoDir 'build.ps1'))) {
+    Write-Host 'Репозиторий не найден. Запусти так: .\Test-QotroOS.ps1 -RepoDir "C:\путь\к\qotroOS"'
+    Read-Host 'Нажми Enter для выхода'
+    exit 1
 }
 Write-Log "Репозиторий: $RepoDir"
 Write-Log "Отчёт: $ResDir"
@@ -81,7 +91,7 @@ $QemuOk = $QemuDir -and (Test-Path (Join-Path $QemuDir 'qemu-system-x86_64w.exe'
 Add-Result 'QEMU' $(if ($QemuOk) { 'OK' } else { 'FAIL' }) $(if ($QemuOk) { $QemuDir } else { 'загрузка будет пропущена' })
 
 # ---------- 3. Тесты скриптов через WSL ----------
-if ($hasWsl) {
+if ($hasWsl -and (Test-Path $RepoDir)) {
     try {
         $wslRepo = (wsl -e wslpath -a $RepoDir 2>$null) -replace "`0", '' | ForEach-Object { $_.Trim() }
         $shellOut = wsl -e bash -c "cd '$wslRepo' && bash tests/test-qotro.sh" 2>&1
@@ -99,10 +109,12 @@ if ($hasWsl) {
 if (-not $SkipBuild) {
     Write-Log 'Запускаю сборку ISO (долго, 30-90 минут при первой сборке)...'
     $buildArgs = @{ HomeDir = $Base }
+    $buildOk = $false
     if ($Fast) { $buildArgs['Fast'] = $true }
     $buildLog = Join-Path $ResDir 'build.log'
     try {
         & (Join-Path $RepoDir 'build.ps1') @buildArgs 2>&1 | Tee-Object -FilePath $buildLog | Out-Null
+        $buildOk = $true
         Add-Result 'Сборка build.ps1' 'PASS' ''   # build.ps1 сам бросает исключение при ошибке
     } catch {
         Add-Result 'Сборка build.ps1' 'FAIL' $_.Exception.Message
@@ -111,13 +123,22 @@ if (-not $SkipBuild) {
     Add-Result 'Сборка build.ps1' 'SKIP' '-SkipBuild'
 }
 
-$iso = Get-ChildItem (Join-Path $OutDir '*.iso') -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$buildFailed = (-not $SkipBuild) -and (-not $buildOk)
+$isoAll = Get-ChildItem (Join-Path $OutDir '*.iso') -ErrorAction SilentlyContinue
+if (-not $SkipBuild) {
+    # Берём только ISO, созданный этим запуском: старые образы не принимаем за новые
+    $isoAll = $isoAll | Where-Object { $_.LastWriteTime -ge $StartTime }
+}
+$iso = $isoAll | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if ($buildFailed) {
+    $iso = $null
+    Add-Result 'ISO' 'FAIL' 'сборка не удалась, старый ISO не используется'
+}
 if ($iso) {
     $sizeMb = [math]::Round($iso.Length / 1MB)
     $isoOk = $sizeMb -ge 300
     Add-Result 'ISO' $(if ($isoOk) { 'PASS' } else { 'FAIL' }) "$($iso.Name), $sizeMb МБ"
-} else {
+} elseif (-not $buildFailed) {
     Add-Result 'ISO' 'FAIL' "не найден в $OutDir"
     $iso = $null
 }
