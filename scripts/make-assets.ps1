@@ -1,5 +1,5 @@
 ﻿# Генерация графических ассетов q'otroOS:
-# - Абстрактные тёмные геометрические обои 1920x1080 в стиле KDE Plasma Dark (без повторения логотипа)
+# - Обои рабочего стола не генерируются: используется готовое фото (usr/share/backgrounds/qotro)
 # - Минималистичный splash.png 640x480 для загрузчика
 # - Компактный светлый глиф Q (из Icon.png) только для кнопки «Пуск» и системной иконки
 $ErrorActionPreference = 'Stop'
@@ -138,10 +138,10 @@ function Draw-AbstractWallpaper([int]$W, [int]$H, [bool]$BootText, [string]$OutP
     $bmp.Dispose()
 }
 
-Draw-AbstractWallpaper 1920 1080 $false (Join-Path $WallDir 'qotro-wallpaper.png')
+# Обои рабочего стола (qotro-wallpaper.png) задаются вручную и больше не перегенерируются
 Draw-AbstractWallpaper 640  480  $true  (Join-Path $BootSys 'splash.png')
 Copy-Item -Force (Join-Path $BootSys 'splash.png') (Join-Path $BootGrub 'splash.png')
 
 $orig.Dispose()
 $light.Dispose()
-Write-Host "OK: обновлены абстрактные обои 1920x1080, splash.png и компактный глиф для панели"
+Write-Host "OK: обновлены splash.png и компактный глиф для панели (обои не трогаем)"
